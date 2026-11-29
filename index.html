@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Program B/C-rækken</title>
+<title>Kampprogram</title>
 <style>
 :root{
   --bg:#ffffff;--text:#1f1f1e;--text2:#5f5e5a;--text3:#8a8984;--border:#dcdad3;--border-strong:#a8a69e;
   --blue-bg:#E6F1FB;--blue-tx:#0C447C;
   --gray-bg:#F1EFE8;--gray-tx:#2C2C2A;
   --pur-bg:#EEEDFE;--pur-tx:#3C3489;
+  --tab-on-bg:#1f1f1e;--tab-on-tx:#ffffff;
 }
 @media (prefers-color-scheme: dark){
   :root{
@@ -17,12 +18,16 @@
     --blue-bg:#0C447C;--blue-tx:#B5D4F4;
     --gray-bg:#2f2f2d;--gray-tx:#ecebe6;
     --pur-bg:#3C3489;--pur-tx:#CECBF6;
+    --tab-on-bg:#ecebe6;--tab-on-tx:#1a1a19;
   }
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
 main{max-width:860px;margin:0 auto;padding:20px 16px 40px}
-h1{font-size:22px;font-weight:500;margin:0 0 4px}
+h1{font-size:22px;font-weight:500;margin:0 0 14px}
+.tabs{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}
+.tab{font:inherit;font-size:15px;font-weight:500;padding:8px 18px;border-radius:8px;border:1px solid var(--border-strong);background:transparent;color:var(--text);cursor:pointer}
+.tab[aria-selected="true"]{background:var(--tab-on-bg);color:var(--tab-on-tx);border-color:var(--tab-on-bg)}
 .sub{font-size:14px;color:var(--text2);margin:0 0 18px}
 .g{display:grid;grid-template-columns:84px repeat(4,minmax(0,1fr));gap:6px;align-items:stretch}
 .h{font-size:13px;font-weight:500;color:var(--text2);padding:4px 2px;text-align:center}
@@ -50,8 +55,9 @@ h1{font-size:22px;font-weight:500;margin:0 0 4px}
 </head>
 <body>
 <main>
-<h1>Program – B/C-rækken</h1>
-<p class="sub">Fire baner, seks kamprunder fra 10:00 til 11:55.</p>
+<h1>Kampprogram</h1>
+<div class="tabs" role="tablist" id="tabs"></div>
+<p class="sub" id="sub"></p>
 <div class="g" id="grid"></div>
 <div class="lg">
   <span><i style="background:var(--blue-bg)"></i>Kendte hold</span>
@@ -61,35 +67,72 @@ h1{font-size:22px;font-weight:500;margin:0 0 4px}
 <p class="hint">Tryk på en kamp for at se, hvilke kampe den afhænger af (stiplet kant), og hvilke den fører videre til.</p>
 </main>
 <script>
-var rows=[
-["10:00–10:15",[["1","KB Piger 1","B.93 3"],["2","CIK 2018","BK Skjold 2"],["3","KB Blå/Hvid","Espergærde IF 2"],["4","KB Piger 2","CIK 2017"]]],
-["10:20–10:35",[["7","W1","W2"],["8","L1","L2"],["5","Solrød FC 2","BK Skjold 3"],["6","VKA 2","KB 16"]]],
-["10:40–10:55",[["9","W3","W4"],["10","L3","L4"],["11","W5","W6"],["12","L5","L6"]]],
-["11:00–11:15",[["G1","W9","W11"],["G2","L8","L9"],["G3","W10","W12"],["G4","L11","L12"]]],
-["11:20–11:35",[["G1","W11","W7"],["G2","L9","L7"],["G3","W12","W8"],["G4","L12","L10"]]],
-["11:40–11:55",[["G1","W7","W9"],["G2","L7","L8"],["G3","W8","W10"],["G4","L10","L11"]]]
+var times=["10:00–10:15","10:20–10:35","10:40–10:55","11:00–11:15","11:20–11:35","11:40–11:55"];
+var later=[
+  [["7","W1","W2"],["8","L1","L2"]],
+  null,
+  [["9","W3","W4"],["10","L3","L4"],["11","W5","W6"],["12","L5","L6"]],
+  [["G1","W9","W11"],["G2","L8","L9"],["G3","W10","W12"],["G4","L11","L12"]],
+  [["G1","W11","W7"],["G2","L9","L7"],["G3","W12","W8"],["G4","L12","L10"]],
+  [["G1","W7","W9"],["G2","L7","L8"],["G3","W8","W10"],["G4","L10","L11"]]
 ];
+function build(r1,r2){
+  return [
+    r1,
+    [later[0][0],later[0][1],r2[0],r2[1]],
+    later[2],later[3],later[4],later[5]
+  ];
+}
+var series={
+  bc:{
+    name:"B/C-rækken",firstBane:1,
+    rows:build(
+      [["1","KB Piger 1","B.93 3"],["2","CIK 2018","BK Skjold 2"],["3","KB Blå/Hvid","Espergærde IF 2"],["4","KB Piger 2","CIK 2017"]],
+      [["5","Solrød FC 2","BK Skjold 3"],["6","VKA 2","KB 16"]]
+    )
+  },
+  ab:{
+    name:"A/B-rækken",firstBane:5,
+    rows:build(
+      [["1","KB A1","B. 93 - Blå"],["2","VKA 1","BK Skjold 1"],["3","KB B1 Hvid","Espergærde IF 1"],["4","KB B1 Blå","Greve fodbold blå"]],
+      [["5","KB B2 Hvid","Solrød FC 1"],["6","KB A2","B. 93 - Hvid"]]
+    )
+  }
+};
+var tabsEl=document.getElementById('tabs');
 var g=document.getElementById('grid');
+var subEl=document.getElementById('sub');
 var cells=[];
 var cur=null;
+var active='bc';
 function lab(x){var m=/^([WL])(\d+)$/.exec(x);return m?((m[1]=='W'?'Vinder':'Taber')+' kamp '+m[2]):x}
 function ref(x){var m=/^([WL])(\d+)$/.exec(x);return m?m[2]:null}
-g.innerHTML='<div></div>'+[1,2,3,4].map(function(n){return '<div class="h">Bane '+n+'</div>'}).join('');
-rows.forEach(function(r,ri){
-  if(ri>0){var s=document.createElement('div');s.className='sep';g.appendChild(s)}
-  var t=document.createElement('div');t.className='t';t.textContent=r[0];g.appendChild(t);
-  r[1].forEach(function(m,ci){
-    var isG=m[0].charAt(0)=='G';
-    var cls=isG?'k3':(ref(m[1])?'k2':'k1');
-    var d=document.createElement('div');
-    d.className='c '+cls;
-    d.innerHTML='<div class="id">Bane '+(ci+1)+' · '+(isG?'Group '+m[0].slice(1):'Kamp '+m[0])+'</div><div class="tm">'+lab(m[1])+'</div><div>'+lab(m[2])+'</div>';
-    g.appendChild(d);
-    var cell={el:d,id:isG?null:m[0],deps:[ref(m[1]),ref(m[2])].filter(Boolean)};
-    cells.push(cell);
-    d.onclick=function(){pick(cell)};
+function render(key){
+  active=key;cells=[];cur=null;
+  var s=series[key];
+  var b=s.firstBane;
+  Array.prototype.forEach.call(tabsEl.children,function(btn){
+    btn.setAttribute('aria-selected',btn.dataset.key===key?'true':'false');
   });
-});
+  subEl.textContent=s.name+' · bane '+b+' til '+(b+3)+', seks kamprunder fra 10:00 til 11:55.';
+  document.title='Kampprogram – '+s.name;
+  g.innerHTML='<div></div>'+[0,1,2,3].map(function(n){return '<div class="h">Bane '+(b+n)+'</div>'}).join('');
+  s.rows.forEach(function(r,ri){
+    if(ri>0){var sp=document.createElement('div');sp.className='sep';g.appendChild(sp)}
+    var t=document.createElement('div');t.className='t';t.textContent=times[ri];g.appendChild(t);
+    r.forEach(function(m,ci){
+      var isG=m[0].charAt(0)=='G';
+      var cls=isG?'k3':(ref(m[1])?'k2':'k1');
+      var d=document.createElement('div');
+      d.className='c '+cls;
+      d.innerHTML='<div class="id">Bane '+(b+ci)+' · '+(isG?'Group '+m[0].slice(1):'Kamp '+m[0])+'</div><div class="tm">'+lab(m[1])+'</div><div>'+lab(m[2])+'</div>';
+      g.appendChild(d);
+      var cell={el:d,id:isG?null:m[0],deps:[ref(m[1]),ref(m[2])].filter(Boolean)};
+      cells.push(cell);
+      d.onclick=function(){pick(cell)};
+    });
+  });
+}
 function pick(c){
   cells.forEach(function(x){x.el.classList.remove('dim','sel','rel')});
   if(cur===c){cur=null;return}
@@ -102,6 +145,15 @@ function pick(c){
     x.el.classList.add(rel?'rel':'dim');
   });
 }
+Object.keys(series).forEach(function(key){
+  var btn=document.createElement('button');
+  btn.className='tab';btn.setAttribute('role','tab');btn.dataset.key=key;
+  btn.textContent=series[key].name;
+  btn.onclick=function(){render(key);try{history.replaceState(null,'','#'+key)}catch(e){}};
+  tabsEl.appendChild(btn);
+});
+var start=(location.hash||'').replace('#','');
+render(series[start]?start:'bc');
 </script>
 </body>
 </html>
