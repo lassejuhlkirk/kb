@@ -11,6 +11,7 @@
   --gray-bg:#F1EFE8;--gray-tx:#2C2C2A;
   --pur-bg:#EEEDFE;--pur-tx:#3C3489;
   --tab-on-bg:#1f1f1e;--tab-on-tx:#ffffff;
+  --mine:#B4540A;--mine-soft:#E3B791;
 }
 @media (prefers-color-scheme: dark){
   :root{
@@ -19,6 +20,7 @@
     --gray-bg:#2f2f2d;--gray-tx:#ecebe6;
     --pur-bg:#3C3489;--pur-tx:#CECBF6;
     --tab-on-bg:#ecebe6;--tab-on-tx:#1a1a19;
+    --mine:#F2A65A;--mine-soft:#9a6a3e;
   }
 }
 *{box-sizing:border-box}
@@ -28,16 +30,39 @@ h1{font-size:22px;font-weight:500;margin:0 0 14px}
 .tabs{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}
 .tab{font:inherit;font-size:15px;font-weight:500;padding:8px 18px;border-radius:8px;border:1px solid var(--border-strong);background:transparent;color:var(--text);cursor:pointer}
 .tab[aria-selected="true"]{background:var(--tab-on-bg);color:var(--tab-on-tx);border-color:var(--tab-on-bg)}
+.me{display:flex;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+.me label{font-size:14px;font-weight:500}
+.me select{font:inherit;font-size:15px;padding:8px 10px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);min-width:200px;max-width:100%}
+.mine-box{border:1px solid var(--border);border-left:4px solid var(--mine);border-radius:8px;padding:10px 14px;margin:0 0 16px;font-size:14px}
+.mr{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin-top:8px}
+.mt{min-width:0}
+.rbs{display:flex;gap:6px}
+.rb{font:inherit;font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid var(--border-strong);background:transparent;color:var(--text);cursor:pointer;white-space:nowrap}
+.rb[aria-pressed="true"]{background:var(--tab-on-bg);color:var(--tab-on-tx);border-color:var(--tab-on-bg)}
+.mine-box .pn{margin-top:8px}
+.nx{font-weight:600;color:var(--mine)}
+.pn{color:var(--text2)}
 .sub{font-size:14px;color:var(--text2);margin:0 0 18px}
 .g{display:grid;grid-template-columns:84px repeat(4,minmax(0,1fr));gap:6px;align-items:stretch}
 .h{font-size:13px;font-weight:500;color:var(--text2);padding:4px 2px;text-align:center}
 .t{font-size:13px;color:var(--text2);padding-top:8px;line-height:1.3}
 .c{border-radius:8px;padding:8px 10px;cursor:pointer;border:1.5px solid transparent;transition:opacity .15s;font-size:14px;line-height:1.35}
 .c .id{font-size:11px;margin-bottom:3px;opacity:.85}
-.c .tm{font-weight:500}
-.k1{background:var(--blue-bg);color:var(--blue-tx)}
-.k2{background:var(--gray-bg);color:var(--gray-tx)}
-.k3{background:var(--pur-bg);color:var(--pur-tx)}
+.k1{background:var(--blue-bg);color:var(--blue-tx);--cellbg:var(--blue-bg)}
+.k2{background:var(--gray-bg);color:var(--gray-tx);--cellbg:var(--gray-bg)}
+.k3{background:var(--pur-bg);color:var(--pur-tx);--cellbg:var(--pur-bg)}
+.c.mine{outline:3px solid var(--mine);outline-offset:1px}
+.c.poss{outline:2px dashed var(--mine-soft);outline-offset:1px}
+.bd{display:inline-block;background:var(--mine);color:var(--bg);border-radius:4px;padding:0 5px;margin-left:6px;font-weight:600}
+.tl{display:flex;align-items:center;gap:8px;margin-top:4px}
+.nm{flex:1;min-width:0}
+.sm{display:block;font-size:11px;opacity:.75}
+.ck{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;opacity:.55}
+.ck svg{width:14px;height:14px;opacity:0;stroke:var(--cellbg);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.won .ck{background:currentColor;opacity:1}
+.won .ck svg{opacity:1}
+.won .nm{font-weight:600}
+.lost .nm{opacity:.55;text-decoration:line-through}
 .dim{opacity:.3}
 .sel{border-color:var(--text)}
 .rel{border-color:var(--border-strong);border-style:dashed}
@@ -45,11 +70,13 @@ h1{font-size:22px;font-weight:500;margin:0 0 14px}
 .lg{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--text2);margin:16px 0 4px}
 .lg span i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid var(--border-strong)}
 .hint{font-size:13px;color:var(--text3);margin:6px 0 0}
+.reset{font:inherit;font-size:13px;margin-top:14px;padding:6px 12px;border-radius:8px;border:1px solid var(--border-strong);background:transparent;color:var(--text2);cursor:pointer}
 @media (max-width:600px){
   .g{grid-template-columns:repeat(2,minmax(0,1fr))}
   .h{display:none}
   .t{grid-column:1/-1;padding:8px 0 0;font-weight:500;color:var(--text)}
   .sep{display:none}
+  .me select{flex:1}
 }
 </style>
 </head>
@@ -57,14 +84,23 @@ h1{font-size:22px;font-weight:500;margin:0 0 14px}
 <main>
 <h1>Kampprogram</h1>
 <div class="tabs" role="tablist" id="tabs"></div>
+<div class="me">
+  <label for="team">Mit hold</label>
+  <select id="team"></select>
+</div>
+<div class="mine-box" id="mine" hidden></div>
 <p class="sub" id="sub"></p>
 <div class="g" id="grid"></div>
 <div class="lg">
   <span><i style="background:var(--blue-bg)"></i>Kendte hold</span>
   <span><i style="background:var(--gray-bg)"></i>Vinder/taber af tidligere kamp</span>
   <span><i style="background:var(--pur-bg)"></i>Placeringskamp (Group)</span>
+  <span><i style="border:2px solid var(--mine)"></i>Dit holds kamp</span>
+  <span><i style="border:2px dashed var(--mine-soft)"></i>Mulig kamp for dit hold</span>
 </div>
-<p class="hint">Tryk på en kamp for at se, hvilke kampe den afhænger af (stiplet kant), og hvilke den fører videre til.</p>
+<p class="hint">Vælg dit hold øverst, så fremhæves dine kampe, og du kan markere ✓ Vundet eller ✕ Tabt direkte i boksen. Tryk på knappen igen for at fortryde. Vinder og taber vises så i skemaet, og holdet vises så automatisk i de kampe, der afhænger af resultatet. Tryk et andet sted på en kamp for at se, hvilke kampe den hænger sammen med (stiplet kant).</p>
+<p class="hint">Dit valg af hold og dine markeringer gemmes kun i denne browser på denne enhed og deles ikke med andre.</p>
+<button class="reset" id="reset" type="button">Nulstil markeringer for denne række</button>
 </main>
 <script>
 var times=["10:00–10:15","10:20–10:35","10:40–10:55","11:00–11:15","11:20–11:35","11:40–11:55"];
@@ -99,16 +135,83 @@ var series={
     )
   }
 };
+var STORE='kampprogram-resultater-v1';
+var TEAMSTORE='kampprogram-hold-v1';
+var results={};
+var myTeam={};
+try{results=JSON.parse(localStorage.getItem(STORE)||'{}')||{}}catch(e){results={}}
+try{myTeam=JSON.parse(localStorage.getItem(TEAMSTORE)||'{}')||{}}catch(e){myTeam={}}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(results))}catch(e){}}
+function saveTeam(){try{localStorage.setItem(TEAMSTORE,JSON.stringify(myTeam))}catch(e){}}
+
 var tabsEl=document.getElementById('tabs');
 var g=document.getElementById('grid');
 var subEl=document.getElementById('sub');
+var teamEl=document.getElementById('team');
+var mineEl=document.getElementById('mine');
 var cells=[];
-var cur=null;
+var byId={};
+var curKey=null;
 var active='bc';
+
 function lab(x){var m=/^([WL])(\d+)$/.exec(x);return m?((m[1]=='W'?'Vinder':'Taber')+' kamp '+m[2]):x}
 function ref(x){var m=/^([WL])(\d+)$/.exec(x);return m?m[2]:null}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+// Det navn, der skal vises for hjemme (0) eller ude (1) i en kamp
+function resolve(cell,side){
+  var raw=cell.m[1+side];
+  var r=/^([WL])(\d+)$/.exec(raw);
+  if(!r) return {name:raw,note:null};
+  var src=byId[r[2]];
+  var w=src?results[src.key]:undefined;
+  if(w===undefined) return {name:lab(raw),note:null};
+  var chosen=(r[1]=='W')?w:1-w;
+  var inner=resolve(src,chosen);
+  return {name:inner.name,note:(r[1]=='W'?'Vinder':'Taber')+' kamp '+r[2]};
+}
+// Alle hold, der endnu kan nå frem til en given plads i en kamp
+function possTeams(cell,side){
+  var raw=cell.m[1+side];
+  var r=/^([WL])(\d+)$/.exec(raw);
+  if(!r) return [raw];
+  var src=byId[r[2]];
+  if(!src) return [];
+  var w=results[src.key];
+  if(w!==undefined){
+    var chosen=(r[1]=='W')?w:1-w;
+    return possTeams(src,chosen);
+  }
+  return possTeams(src,0).concat(possTeams(src,1));
+}
+function teamList(s){
+  var out=[];
+  [0,1].forEach(function(ri){
+    s.rows[ri].forEach(function(m){
+      [m[1],m[2]].forEach(function(n){
+        if(!ref(n)&&out.indexOf(n)<0) out.push(n);
+      });
+    });
+  });
+  out.sort(function(a,b){return a.localeCompare(b,'da')});
+  return out;
+}
+function fillTeams(key){
+  var cur=myTeam[key]||'';
+  var list=teamList(series[key]);
+  if(list.indexOf(cur)<0) cur='';
+  var html='<option value="">Vælg dit hold …</option>';
+  list.forEach(function(n){html+='<option value="'+esc(n)+'"'+(n===cur?' selected':'')+'>'+esc(n)+'</option>'});
+  teamEl.innerHTML=html;
+  teamEl.value=cur;
+  return cur;
+}
+
+var CHECK='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
+
 function render(key){
-  active=key;cells=[];cur=null;
+  active=key;
+  cells=[];byId={};
   var s=series[key];
   var b=s.firstBane;
   Array.prototype.forEach.call(tabsEl.children,function(btn){
@@ -116,27 +219,96 @@ function render(key){
   });
   subEl.textContent=s.name+' · bane '+b+' til '+(b+3)+', seks kamprunder fra 10:00 til 11:55.';
   document.title='Kampprogram – '+s.name;
+  var team=fillTeams(key);
+
+  s.rows.forEach(function(r,ri){
+    r.forEach(function(m,ci){
+      var isG=m[0].charAt(0)=='G';
+      var cell={m:m,ri:ri,ci:ci,isG:isG,key:key+':'+ri+'-'+ci,id:isG?null:m[0],deps:[ref(m[1]),ref(m[2])].filter(Boolean),mine:false,poss:false};
+      cells.push(cell);
+      if(cell.id) byId[cell.id]=cell;
+    });
+  });
+
+  if(team){
+    cells.forEach(function(c){
+      c.mine=[0,1].some(function(sd){return resolve(c,sd).name===team});
+      if(!c.mine) c.poss=[0,1].some(function(sd){return possTeams(c,sd).indexOf(team)>-1});
+    });
+  }
+
   g.innerHTML='<div></div>'+[0,1,2,3].map(function(n){return '<div class="h">Bane '+(b+n)+'</div>'}).join('');
+  var idx=0;
   s.rows.forEach(function(r,ri){
     if(ri>0){var sp=document.createElement('div');sp.className='sep';g.appendChild(sp)}
     var t=document.createElement('div');t.className='t';t.textContent=times[ri];g.appendChild(t);
     r.forEach(function(m,ci){
-      var isG=m[0].charAt(0)=='G';
-      var cls=isG?'k3':(ref(m[1])?'k2':'k1');
+      var cell=cells[idx++];
+      var cls=cell.isG?'k3':(ref(m[1])?'k2':'k1');
       var d=document.createElement('div');
-      d.className='c '+cls;
-      d.innerHTML='<div class="id">Bane '+(b+ci)+' · '+(isG?'Group '+m[0].slice(1):'Kamp '+m[0])+'</div><div class="tm">'+lab(m[1])+'</div><div>'+lab(m[2])+'</div>';
+      d.className='c '+cls+(cell.mine?' mine':(cell.poss?' poss':''));
+      var win=results[cell.key];
+      var badge=cell.mine?'<span class="bd">Dit hold</span>':(cell.poss?'<span class="bd" style="background:transparent;color:var(--mine);padding:0">· mulig</span>':'');
+      var html='<div class="id">Bane '+(b+ci)+' · '+(cell.isG?'Group '+m[0].slice(1):'Kamp '+m[0])+badge+'</div>';
+      [0,1].forEach(function(side){
+        var rs=resolve(cell,side);
+        var state=win===undefined?'':(win===side?' won':' lost');
+        html+='<div class="tl'+state+'"><div class="nm">'+esc(rs.name)+(rs.note?'<span class="sm">'+esc(rs.note)+'</span>':'')+'</div></div>';
+      });
+      d.innerHTML=html;
       g.appendChild(d);
-      var cell={el:d,id:isG?null:m[0],deps:[ref(m[1]),ref(m[2])].filter(Boolean)};
-      cells.push(cell);
-      d.onclick=function(){pick(cell)};
+      cell.el=d;
+      d.onclick=function(e){
+        var btn=e.target.closest?e.target.closest('.ck'):null;
+        if(btn){
+          var side=parseInt(btn.dataset.side,10);
+          if(results[cell.key]===side) delete results[cell.key]; else results[cell.key]=side;
+          save();
+          render(active);
+          return;
+        }
+        pick(cell);
+      };
     });
   });
+  renderMine(team);
+  applySel();
 }
-function pick(c){
-  cells.forEach(function(x){x.el.classList.remove('dim','sel','rel')});
-  if(cur===c){cur=null;return}
-  cur=c;
+
+function renderMine(team){
+  if(!team){mineEl.hidden=true;mineEl.innerHTML='';return}
+  var b=series[active].firstBane;
+  var mine=cells.filter(function(c){return c.mine});
+  var html='<strong>'+esc(team)+'</strong>';
+  var nextDone=false;
+  mine.forEach(function(c){
+    var s0=resolve(c,0).name===team?0:1;
+    var opp=resolve(c,1-s0).name;
+    var w=results[c.key];
+    var pre='';
+    if(w===undefined&&!nextDone){pre='<span class="nx">Næste: </span>';nextDone=true}
+    html+='<div class="mr"><div class="mt">'+pre+times[c.ri].slice(0,5)+' · Bane '+(b+c.ci)+' · mod '+esc(opp)+'</div>'+
+      '<div class="rbs">'+
+      '<button type="button" class="rb" data-key="'+c.key+'" data-res="won" aria-pressed="'+(w===s0)+'">✓ Vundet</button>'+
+      '<button type="button" class="rb" data-key="'+c.key+'" data-res="lost" aria-pressed="'+(w===1-s0)+'">✕ Tabt</button>'+
+      '</div></div>';
+  });
+  var poss=cells.filter(function(c){return c.poss});
+  if(poss.length){
+    var r=poss[0].ri;
+    var same=poss.filter(function(c){return c.ri===r});
+    html+='<div class="pn">Derefter afgøres af resultatet: '+times[r].slice(0,5)+' · '+same.map(function(c){return 'Bane '+(b+c.ci)}).join(' eller ')+'</div>';
+  }else if(mine.length&&results[mine[mine.length-1].key]!==undefined){
+    html+='<div class="pn">Ingen flere kampe i programmet.</div>';
+  }
+  mineEl.innerHTML=html;
+  mineEl.hidden=false;
+}
+
+function applySel(){
+  var c=null;
+  cells.forEach(function(x){x.el.classList.remove('dim','sel','rel');if(x.key===curKey)c=x});
+  if(!c){curKey=null;return}
   cells.forEach(function(x){
     if(x===c){x.el.classList.add('sel');return}
     var rel=false;
@@ -145,16 +317,43 @@ function pick(c){
     x.el.classList.add(rel?'rel':'dim');
   });
 }
+function pick(c){
+  curKey=(curKey===c.key)?null:c.key;
+  applySel();
+}
+
 Object.keys(series).forEach(function(key){
   var btn=document.createElement('button');
   btn.className='tab';btn.setAttribute('role','tab');btn.dataset.key=key;
   btn.textContent=series[key].name;
-  btn.onclick=function(){render(key);try{history.replaceState(null,'','#'+key)}catch(e){}};
+  btn.onclick=function(){curKey=null;render(key);try{history.replaceState(null,'','#'+key)}catch(e){}};
   tabsEl.appendChild(btn);
 });
+mineEl.onclick=function(e){
+  var btn=e.target.closest?e.target.closest('.rb'):null;
+  if(!btn) return;
+  var key=btn.dataset.key;
+  var c=null;
+  cells.forEach(function(x){if(x.key===key)c=x});
+  if(!c||!myTeam[active]) return;
+  var s0=resolve(c,0).name===myTeam[active]?0:1;
+  var desired=btn.dataset.res==='won'?s0:1-s0;
+  if(results[key]===desired) delete results[key]; else results[key]=desired;
+  save();
+  render(active);
+};
+teamEl.onchange=function(){
+  if(teamEl.value) myTeam[active]=teamEl.value; else delete myTeam[active];
+  saveTeam();
+  render(active);
+};
+document.getElementById('reset').onclick=function(){
+  if(!confirm('Nulstil alle markeringer for '+series[active].name+'?'))return;
+  Object.keys(results).forEach(function(k){if(k.indexOf(active+':')===0)delete results[k]});
+  save();curKey=null;render(active);
+};
 var start=(location.hash||'').replace('#','');
 render(series[start]?start:'bc');
 </script>
 </body>
 </html>
-
